@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-app-deployment
+  labels:
+    app: php-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: php-app
+  template:
+    metadata:
+      labels:
+        app: php-app
+    spec:
+      containers:
+      - name: php-app
+        image: containersmachv001.azurecr.io/apps/demo-app:v1.2.1
+        ports:
+        - containerPort: 80
+        env:
+        - name: CONTAINER_RUNTIME
+          value: "AKS"
+        - name: API_ENDPOINT
+          value: "http://internal-api/api/index.php"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-api-deployment
+  labels:
+    app: internal-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: internal-api
+  template:
+    metadata:
+      labels:
+        app: internal-api
+    spec:
+      containers:
+      - name: internal-api
+        image: containersmachv001.azurecr.io/apps/demo-api:v1.0.1
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: php-app-service
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+spec:
+  type: LoadBalancer
+  selector:
+    app: php-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: internal-api
+spec:
+  selector:
+    app: internal-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  clusterIP: None

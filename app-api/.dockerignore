@@ -1,0 +1,7 @@
+# Ignore common files not needed in the image
+vendor/
+node_modules/
+.git/
+*.log
+.DS_Store
+.env

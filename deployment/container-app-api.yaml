@@ -1,0 +1,16 @@
+properties:
+  environmentId: "/subscriptions/17ab5b7a-9070-406c-811d-c3bf2b2c9371/resourceGroups/containers/providers/Microsoft.App/managedEnvironments/cae-containers-001"
+  workloadProfileName: Consumption
+
+  configuration:
+    ingress:
+      external: false
+      targetPort: 80
+  template:
+    containers:
+      - image: containersmachv001.azurecr.io/apps/demo-api:v1.0.1
+        name: php-app
+        env:
+          - name: CONTAINER_RUNTIME
+            value: "CONTAINER_APP"
+
